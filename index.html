@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Twitter Bookmark Viewer</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <div class="logo">
+                <svg viewBox="0 0 24 24" aria-hidden="true"
+                    class="r-18jsvk2 r-4qtqp9 r-yyyyoo r-16y2uox r-8kz0gk r-dnmrzs r-bnwqim r-1plcrui r-lrvibr r-lrsllp">
+                    <g>
+                        <path
+                            d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z">
+                        </path>
+                    </g>
+                </svg>
+                <h1>Bookmarks</h1>
+            </div>
+            <div class="search-container">
+                <svg viewBox="0 0 24 24" aria-hidden="true" class="search-icon">
+                    <g>
+                        <path
+                            d="M10.25 3.75c-3.59 0-6.5 2.91-6.5 6.5s2.91 6.5 6.5 6.5c1.795 0 3.419-.726 4.596-1.904 1.178-1.177 1.904-2.801 1.904-4.596 0-3.59-2.91-6.5-6.5-6.5zm-8.5 6.5c0-4.694 3.806-8.5 8.5-8.5s8.5 3.806 8.5 8.5c0 1.986-.73 3.815-1.945 5.207l5.688 5.689-1.414 1.414-5.688-5.689C14.065 18.27 12.236 19 10.25 19c-4.694 0-8.5-3.806-8.5-8.5z">
+                        </path>
+                    </g>
+                </svg>
+                <input type="text" id="search-input" placeholder="Search bookmarks">
+            </div>
+        </header>
+
+        <!-- Active Filters Section -->
+        <div id="active-filters" class="active-filters hidden">
+            <div class="active-filters-list" id="active-tags-list">
+                <!-- Active tags will be injected here -->
+            </div>
+            <div class="filter-controls">
+                <label class="toggle-switch">
+                    <input type="checkbox" id="filter-mode-toggle">
+                    <span class="slider round"></span>
+                    <span class="label-text">Match ALL</span>
+                </label>
+                <button id="clear-filters-btn" class="clear-filters-btn">Clear All</button>
+            </div>
+        </div>
+
+        <main class="bookmarks-grid" id="bookmarks-container">
+            <!-- Bookmarks will be injected here -->
+        </main>
+
+        <div id="loading-state" class="state-message">
+            <div class="spinner"></div>
+            <p>Loading bookmarks...</p>
+        </div>
+
+        <div id="empty-state" class="state-message hidden">
+            <p>No bookmarks found.</p>
+        </div>
+    </div>
+
+    <!-- Data Source: Try to load real data, fallback to sample is handled in app.js if needed, 
+         but for this simple setup we load sample first or check existence. 
+         Actually, we will try to load 'bookmarks.js' and if it fails, we might need a manual upload or just use sample.
+         For this version, let's include sample_bookmarks.js first as a fallback variable, then try to check for real data.
+         Wait, the user said they will replace the file. So we should just try to load 'bookmarks.js'.
+         But since we don't have it yet, we will load 'sample_bookmarks.js' for now.
+    -->
+    <script src="bookmarks.js"></script>
+    <!-- In production, the user will drop their bookmarks.js here or we rename it. 
+         The standard archive has window.YTD.bookmarks.part0. 
+         Our sample uses the same structure. -->
+    <script src="app.js"></script>
+
+    <!-- Global Datalist for Tag Suggestions -->
+    <datalist id="all-tags-list"></datalist>
+
+    <!-- Merge Tag Modal -->
+    <div id="merge-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Merge Tag</h2>
+                <span class="close-modal" id="close-merge-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p>Merge "<span id="merge-source-tag"></span>" into:</p>
+                <div class="input-group">
+                    <input type="text" id="merge-search-input" placeholder="Search or enter new tag name"
+                        list="all-tags-list">
+                </div>
+                <div class="modal-actions">
+                    <button id="cancel-merge-btn" class="btn-secondary">Cancel</button>
+                    <button id="confirm-merge-btn" class="btn-primary">Merge</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
