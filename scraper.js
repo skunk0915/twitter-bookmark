@@ -231,7 +231,7 @@
 
         // スクロール
         window.scrollBy(0, window.innerHeight * 2);
-        await wait(1000); // 読み込み待ち
+        await wait(2000); // 読み込み待ち
     }
 
     // 完了処理

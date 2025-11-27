@@ -16,11 +16,18 @@ document.addEventListener('DOMContentLoaded', () => {
     let filterMode = 'OR'; // 'OR' or 'AND'
 
     // DOM Elements
+    // DOM Elements
     const activeFiltersContainer = document.getElementById('active-filters');
     const activeTagsList = document.getElementById('active-tags-list');
     const filterModeToggle = document.getElementById('filter-mode-toggle');
     const clearFiltersBtn = document.getElementById('clear-filters-btn');
     const allTagsDatalist = document.getElementById('all-tags-list');
+    const shuffleBtn = document.getElementById('shuffle-btn');
+
+    // Accordion Elements
+    const tagsAccordionHeader = document.getElementById('tags-accordion-header');
+    const tagsAccordionContent = document.getElementById('tags-accordion-content');
+    const allTagsAccordion = document.getElementById('all-tags-accordion');
 
     // Modal Elements
     const mergeModal = document.getElementById('merge-modal');
@@ -43,6 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             renderBookmarks(allBookmarks);
             updateTagDatalist();
+            renderTagsAccordion(); // Initialize Accordion
             loadingState.classList.add('hidden');
         } else {
             loadingState.innerHTML = '<p>Error: No bookmark data found. Please ensure bookmarks.js (or sample_bookmarks.js) is loaded.</p>';
@@ -63,7 +71,24 @@ document.addEventListener('DOMContentLoaded', () => {
         clearFiltersBtn.addEventListener('click', () => {
             activeTags.clear();
             renderActiveFilters();
+            renderTagsAccordion(); // Update active state in accordion
             filterBookmarks(searchInput.value.toLowerCase());
+        });
+
+        // Shuffle Listener
+        shuffleBtn.addEventListener('click', shuffleBookmarks);
+
+        // Accordion Listener
+        tagsAccordionHeader.addEventListener('click', () => {
+            tagsAccordionHeader.classList.toggle('active');
+            tagsAccordionContent.classList.toggle('open');
+
+            // Dynamic height for smooth transition
+            if (tagsAccordionContent.classList.contains('open')) {
+                tagsAccordionContent.style.maxHeight = tagsAccordionContent.scrollHeight + "px";
+            } else {
+                tagsAccordionContent.style.maxHeight = null;
+            }
         });
     }
 
@@ -375,6 +400,7 @@ document.addEventListener('DOMContentLoaded', () => {
             activeTags.add(tag);
         }
         renderActiveFilters();
+        renderTagsAccordion(); // Update accordion state
         filterBookmarks(searchInput.value.toLowerCase());
     }
 
@@ -393,6 +419,60 @@ document.addEventListener('DOMContentLoaded', () => {
             el.addEventListener('click', () => toggleTagFilter(tag));
             activeTagsList.appendChild(el);
         });
+    }
+
+    function renderTagsAccordion() {
+        // Calculate tag counts
+        const tagCounts = {};
+        allBookmarks.forEach(item => {
+            item.computedTags.forEach(tag => {
+                tagCounts[tag] = (tagCounts[tag] || 0) + 1;
+            });
+        });
+
+        // Sort tags by count (descending), then name
+        const sortedTags = Object.keys(tagCounts).sort((a, b) => {
+            const countDiff = tagCounts[b] - tagCounts[a];
+            if (countDiff !== 0) return countDiff;
+            return a.localeCompare(b);
+        });
+
+        allTagsAccordion.innerHTML = '';
+
+        if (sortedTags.length === 0) {
+            allTagsAccordion.innerHTML = '<p style="color: var(--secondary-text); width: 100%; text-align: center;">No tags found.</p>';
+            return;
+        }
+
+        sortedTags.forEach(tag => {
+            const isActive = activeTags.has(tag);
+            const el = document.createElement('div');
+            el.className = `tag-badge ${isActive ? 'active' : ''}`;
+            el.innerHTML = `
+                <span class="tag-name">${tag}</span>
+                <span class="tag-count">${tagCounts[tag]}</span>
+            `;
+            el.addEventListener('click', () => toggleTagFilter(tag));
+            allTagsAccordion.appendChild(el);
+        });
+    }
+
+    function shuffleBookmarks() {
+        // Fisher-Yates Shuffle
+        for (let i = allBookmarks.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [allBookmarks[i], allBookmarks[j]] = [allBookmarks[j], allBookmarks[i]];
+        }
+
+        // Re-render
+        // If search/filter is active, re-apply it
+        filterBookmarks(searchInput.value.toLowerCase());
+
+        // Visual feedback for shuffle button
+        shuffleBtn.style.transform = 'rotate(180deg)';
+        setTimeout(() => {
+            shuffleBtn.style.transform = 'rotate(0deg)';
+        }, 300);
     }
 
     function renderBookmarks(bookmarks) {

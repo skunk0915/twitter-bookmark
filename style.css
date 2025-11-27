@@ -661,3 +661,139 @@ input:checked+.slider:before {
 .btn-secondary:hover {
     background-color: rgba(255, 255, 255, 0.1);
 }
+
+/* Shuffle Button */
+.shuffle-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--secondary-text);
+    padding: 8px;
+    border-radius: 50%;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 10px;
+}
+
+.shuffle-btn:hover {
+    background-color: rgba(29, 155, 240, 0.1);
+    color: var(--accent-color);
+}
+
+.shuffle-btn svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+}
+
+/* Tags Accordion */
+.tags-accordion {
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    margin-bottom: 20px;
+    background-color: var(--card-bg);
+    overflow: hidden;
+}
+
+.accordion-header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: none;
+    border: none;
+    color: var(--text-color);
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: background-color 0.2s;
+}
+
+.accordion-header:hover {
+    background-color: var(--card-hover);
+}
+
+.accordion-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.accordion-icon {
+    width: 20px;
+    height: 20px;
+    fill: var(--accent-color);
+}
+
+.chevron-icon {
+    width: 20px;
+    height: 20px;
+    fill: var(--secondary-text);
+    transition: transform 0.3s ease;
+}
+
+.accordion-header.active .chevron-icon {
+    transform: rotate(180deg);
+}
+
+.accordion-content {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease-out;
+    background-color: var(--bg-color);
+}
+
+.accordion-content.open {
+    max-height: 500px;
+    /* Adjust as needed or use JS for dynamic height */
+    overflow-y: auto;
+    border-top: 1px solid var(--border-color);
+}
+
+.tags-list {
+    padding: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tag-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background-color: var(--search-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 9999px;
+    padding: 6px 12px;
+    font-size: 0.9rem;
+    color: var(--text-color);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.tag-badge:hover {
+    border-color: var(--accent-color);
+    background-color: rgba(29, 155, 240, 0.1);
+}
+
+.tag-badge.active {
+    background-color: var(--accent-color);
+    color: white;
+    border-color: var(--accent-color);
+}
+
+.tag-count {
+    font-size: 0.8rem;
+    color: var(--secondary-text);
+    background-color: rgba(255, 255, 255, 0.1);
+    padding: 2px 6px;
+    border-radius: 9999px;
+}
+
+.tag-badge.active .tag-count {
+    color: white;
+    background-color: rgba(255, 255, 255, 0.3);
+}
