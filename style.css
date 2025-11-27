@@ -98,7 +98,7 @@ body {
 /* Grid */
 .bookmarks-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    grid-template-columns: 1fr;
     gap: 20px;
     padding-bottom: 50px;
 }
@@ -155,6 +155,9 @@ body {
     margin-top: 12px;
     border-radius: 12px;
     overflow: hidden;
+    max-height: 200px;
+    width: fit-content;
+    max-width: 100%;
 }
 
 .media-grid {
@@ -189,17 +192,18 @@ body {
 
 .media-item {
     position: relative;
-    width: 100%;
-    aspect-ratio: 16 / 9;
+    width: auto;
+    max-height: 200px;
     overflow: hidden;
     background-color: var(--search-bg);
 }
 
 .media-item img,
 .media-item video {
-    width: 100%;
     height: 100%;
-    object-fit: cover;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
     display: block;
 }
 
