@@ -24,14 +24,16 @@
     async function extractTweetData(article) {
         try {
             // 「もっと見る」ボタンを展開
-            const showMoreButton = article.querySelector('[data-testid="tweet-text-show-more-link"]');
+            const textEl = article.querySelector('[data-testid="tweetText"]');
+
+            // 「もっと見る」ボタンを展開 (メインのツイートテキスト内のみ検索)
+            const showMoreButton = textEl ? textEl.querySelector('[data-testid="tweet-text-show-more-link"]') : null;
             if (showMoreButton) {
                 showMoreButton.click();
                 await wait(300); // クリック後の展開を待つ
             }
 
             const timeEl = article.querySelector('time');
-            const textEl = article.querySelector('[data-testid="tweetText"]');
             const userEl = article.querySelector('[data-testid="User-Name"]');
             const linkEl = article.querySelector('a[href*="/status/"]');
 
