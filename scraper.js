@@ -147,12 +147,47 @@
 
                             // 動画の抽出
                             article.querySelectorAll('video').forEach(video => {
-                                const src = video.src || (video.querySelector('source') ? video.querySelector('source').src : '');
-                                if (src) {
+                                // poster属性から動画IDを抽出
+                                const poster = video.getAttribute('poster');
+                                let videoUrl = '';
+                                let thumbnailUrl = poster || '';
+
+                                if (poster && poster.includes('amplify_video_thumb')) {
+                                    // poster URLから動画IDを抽出
+                                    // 例: https://pbs.twimg.com/amplify_video_thumb/1991504880830410755/img/...
+                                    const videoIdMatch = poster.match(/amplify_video_thumb\/(\d+)/);
+                                    if (videoIdMatch) {
+                                        const videoId = videoIdMatch[1];
+                                        // Twitter動画の標準URL形式を構築
+                                        videoUrl = `https://video.twimg.com/amplify_video/${videoId}/vid/avc1/`;
+                                        // 注: 実際の動画URLは解像度によって異なるため、複数のバリエーションが存在する可能性があります
+                                    }
+                                } else if (poster && poster.includes('ext_tw_video_thumb')) {
+                                    // 外部動画の場合
+                                    const videoIdMatch = poster.match(/ext_tw_video_thumb\/(\d+)/);
+                                    if (videoIdMatch) {
+                                        const videoId = videoIdMatch[1];
+                                        videoUrl = `https://video.twimg.com/ext_tw_video/${videoId}/pu/vid/`;
+                                    }
+                                } else if (poster && poster.includes('tweet_video_thumb')) {
+                                    // GIF動画の場合
+                                    const videoIdMatch = poster.match(/tweet_video_thumb\/(\d+)/);
+                                    if (videoIdMatch) {
+                                        const videoId = videoIdMatch[1];
+                                        videoUrl = `https://video.twimg.com/tweet_video/${videoId}.mp4`;
+                                    }
+                                }
+
+                                // 動画情報を追加
+                                if (poster) {
                                     media.push({
                                         type: 'video',
-                                        media_url: src,
-                                        media_url_https: src
+                                        media_url: videoUrl || thumbnailUrl,
+                                        media_url_https: videoUrl || thumbnailUrl,
+                                        video_info: {
+                                            thumbnail_url: thumbnailUrl,
+                                            poster_url: poster
+                                        }
                                     });
                                 }
                             });

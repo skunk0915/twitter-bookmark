@@ -450,7 +450,40 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (media.type === 'photo') {
                     return `<div class="media-item"><img src="${media.media_url_https}" alt="Tweet image" loading="lazy"></div>`;
                 } else if (media.type === 'video') {
-                    return `<div class="media-item"><video src="${media.media_url_https}" controls></video></div>`;
+                    // 動画の処理
+                    const videoUrl = media.media_url_https || media.media_url || '';
+                    const isBlob = videoUrl.startsWith('blob:');
+
+                    // video_infoがある場合はそれを使用
+                    if (media.video_info) {
+                        const posterUrl = media.video_info.poster_url || media.video_info.thumbnail_url || '';
+                        const thumbnailUrl = media.video_info.thumbnail_url || posterUrl;
+
+                        if (isBlob || !videoUrl) {
+                            // blob URLまたはURLがない場合は、サムネイル画像とposter URLを表示
+                            return `<div class="media-item video-placeholder">
+                                ${thumbnailUrl ? `<img src="${thumbnailUrl}" alt="Video thumbnail" loading="lazy">` : ''}
+                                <div class="video-overlay">
+                                    <svg viewBox="0 0 24 24" class="play-icon"><path d="M8 5v14l11-7z" fill="white"/></svg>
+                                    ${posterUrl ? `<a href="${posterUrl}" target="_blank" class="video-link">View Video Poster</a>` : ''}
+                                </div>
+                            </div>`;
+                        } else {
+                            // 有効な動画URLがある場合
+                            return `<div class="media-item"><video src="${videoUrl}" poster="${posterUrl}" controls></video></div>`;
+                        }
+                    } else if (!isBlob && videoUrl) {
+                        // video_infoがないが有効なURLがある場合
+                        return `<div class="media-item"><video src="${videoUrl}" controls></video></div>`;
+                    } else {
+                        // 動画情報がない場合
+                        return `<div class="media-item video-placeholder">
+                            <div class="video-overlay">
+                                <svg viewBox="0 0 24 24" class="play-icon"><path d="M8 5v14l11-7z" fill="white"/></svg>
+                                <span class="video-unavailable">Video unavailable</span>
+                            </div>
+                        </div>`;
+                    }
                 }
                 return '';
             }).join('');
