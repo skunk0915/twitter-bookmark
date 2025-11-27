@@ -443,6 +443,21 @@ document.addEventListener('DOMContentLoaded', () => {
             return `<span class="tag ${isManual ? 'manual' : 'auto'}" data-tag="${tag}">${tag}</span>`;
         }).join('');
 
+        // Media HTML
+        let mediaHtml = '';
+        if (tweet.entities && tweet.entities.media && tweet.entities.media.length > 0) {
+            const mediaItems = tweet.entities.media.map(media => {
+                if (media.type === 'photo') {
+                    return `<div class="media-item"><img src="${media.media_url_https}" alt="Tweet image" loading="lazy"></div>`;
+                } else if (media.type === 'video') {
+                    return `<div class="media-item"><video src="${media.media_url_https}" controls></video></div>`;
+                }
+                return '';
+            }).join('');
+
+            mediaHtml = `<div class="tweet-media-container"><div class="media-grid">${mediaItems}</div></div>`;
+        }
+
         el.innerHTML = `
             <div class="tweet-header">
                 <div class="user-info">
@@ -452,6 +467,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <a href="${tweetUrl}" target="_blank" class="tweet-date">${formattedDate}</a>
             </div>
             <div class="tweet-text">${content}</div>
+            ${mediaHtml}
             
             <div class="tags-container">
                 ${tagsHtml}

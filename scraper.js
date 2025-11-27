@@ -21,8 +21,15 @@
     const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
     // ヘルパー: ツイート要素からデータを抽出
-    function extractTweetData(article) {
+    async function extractTweetData(article) {
         try {
+            // 「もっと見る」ボタンを展開
+            const showMoreButton = article.querySelector('[data-testid="tweet-text-show-more-link"]');
+            if (showMoreButton) {
+                showMoreButton.click();
+                await wait(300); // クリック後の展開を待つ
+            }
+
             const timeEl = article.querySelector('time');
             const textEl = article.querySelector('[data-testid="tweetText"]');
             const userEl = article.querySelector('[data-testid="User-Name"]');
@@ -124,7 +131,34 @@
                             }
                             return tags;
                         })(),
-                        "media": []
+                        "media": (function () {
+                            const media = [];
+                            // 画像の抽出
+                            article.querySelectorAll('img[src*="pbs.twimg.com/media"]').forEach(img => {
+                                const src = img.src;
+                                // オリジナルサイズの画像URLを取得
+                                const originalUrl = src.replace(/&name=\w+$/, '&name=orig');
+                                media.push({
+                                    type: 'photo',
+                                    media_url: originalUrl,
+                                    media_url_https: originalUrl
+                                });
+                            });
+
+                            // 動画の抽出
+                            article.querySelectorAll('video').forEach(video => {
+                                const src = video.src || (video.querySelector('source') ? video.querySelector('source').src : '');
+                                if (src) {
+                                    media.push({
+                                        type: 'video',
+                                        media_url: src,
+                                        media_url_https: src
+                                    });
+                                }
+                            });
+
+                            return media;
+                        })()
                     }
                 }
             };
@@ -140,7 +174,7 @@
         let newCount = 0;
 
         for (const article of articles) {
-            const data = extractTweetData(article);
+            const data = await extractTweetData(article);
             if (data) {
                 bookmarks.push(data);
                 newCount++;
@@ -162,7 +196,7 @@
 
         // スクロール
         window.scrollBy(0, window.innerHeight * 2);
-        await wait(100); // 読み込み待ち
+        await wait(50); // 読み込み待ち
     }
 
     // 完了処理
